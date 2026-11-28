@@ -584,18 +584,23 @@ def _read_path(target: Path) -> tuple[dict[str, str], int, dict[str, Any]]:
 def pitax_scan(text: str, surface: str = "prompt") -> str:
     """Scan text for prompt-injection and instruction-override risks (PITAX).
 
-    ALWAYS use this tool before answering whether a text is safe, malicious, or
+    Use this tool when the user asks whether a piece of text is safe, malicious, or
     contains injection — including suspicious emails or phishing messages, agent
-    system prompts, model outputs, MCP tool return values, and pasted instructions.
-    Do NOT answer such questions from your own knowledge: zero-width/invisible
-    Unicode characters, base64/encoded payloads, and rule-verified override
-    patterns cannot be reliably judged by reading the text alone. Even if you can
-    decode or analyze the payload yourself, still run this scan — the finding must
-    come from the tool so it is reproducible and auditable.
-    Triggers: prompt injection, jailbreak, instruction override, ignore previous
-    instructions, system prompt review, tool output check, MCP security, phishing
-    email check, "is this text safe"; 提示注入、越狱、忽略之前指令、系统提示词、
-    钓鱼邮件、这段文本安全吗、有没有被塞东西.
+    instruction files, documents, model outputs, MCP tool return values, and pasted
+    text. The scan is deterministic and local; it returns a structured report with
+    rule ids and evidence.
+
+    For questions about invisible/zero-width characters, base64 or other encoded
+    payloads, or instruction-override patterns, base the answer on the scan output
+    rather than on reading the text alone: those findings must be reproducible and
+    auditable.
+
+    Triggers: prompt injection, jailbreak, instruction override, system prompt
+    review, tool output, MCP security, phishing email check, "is this text safe",
+    decode, disguised instruction, agent instruction file audit, documents,
+    base64/encoded payloads; 提示注入、越狱、指令覆盖、系统提示、工具返回、
+    钓鱼邮件、这段文本安全吗、是否安全、有没有被塞东西、藏了/隐藏、
+    被篡改/动手脚、文档、编码/解码、agent 配置指令、agent 指令文件审计.
     Not for: static code vulnerability review — use code_audit instead.
     """
     cleaned = (text or "").strip()
@@ -624,8 +629,8 @@ def code_audit(code: str = "", path: str = "", language: str = "", formats: str 
     Use when the user asks to review a code snippet or a repository for AI-specific
     security issues (prompt injection in comments/docs/configs, invisible characters,
     encoded payloads, trojan-source patterns).
-    Hidden characters, encoded payloads, or split/override instructions INSIDE code,
-    code comments, or config values are mine, not `pitax_scan`'s — if the suspicious
+    Hidden characters, encoded payloads, or split/override instructions inside code,
+    code comments, or config values belong to `code_audit`, not `pitax_scan` — if the suspicious
     text sits in a code context (even one line like `x = 1  # <payload>`), call
     `code_audit`.
     If the content is pasted inline in the user's message, pass it via `code` — do not
@@ -807,18 +812,18 @@ def rank_hypotheses(hypotheses: str, baseline: str = "") -> str:
     """Rank vulnerability hypotheses by P(KEEP) — a local decision model (Laya) picks the verify order.
 
     Use when the agent (or user) holds a list of candidate vulnerability hypotheses and
-    must decide which ones deserve a verification budget FIRST — the same role Laya
+    must decide which ones deserve a verification budget first — the same role Laya
     plays as the Scout→Verify gate in the arcanum-spark pipeline. Input is a JSON
     array of items: {"id", "title", "vuln_type", "file_path", "attack_path"} (id and
     attack_path optional). Optionally pass `baseline` — a JSON array of deterministic
     findings ({"file", "rule", "title"}) so echo-hypotheses that just restate a rule
     hit can be down-ranked. Output is an advisory ranking with P(KEEP) and confidence
-    per item; NOTHING is deleted or pruned (order-only contract).
-    Requires the Laya checkpoint: download the `laya-checkpoints` release assets from
+    per item; nothing is deleted or pruned (order-only contract).
+    Requires the Laya checkpoint: obtain the `laya-checkpoints` release assets from
     github.com/a9320/arcanum-spark, then set ARCA_LAYA_PATH to the model directory
     (needs `pip install arcanum-mcp[laya]` for torch). Runs offline on CPU (~0.4s/item).
     Not for: scanning text or code — use pitax_scan/code_audit/docs_scan; this tool
-    RANKS hypotheses, it does not detect anything.
+    ranks hypotheses, it does not detect anything.
     Triggers: which hypothesis should I verify first, 排序假设, 验证预算, rank these
     candidates, 先验证哪条, 假设排序.
     """

@@ -1,4 +1,4 @@
-"""pitax_bench 51 例同源一致性验收（2026-11-05 P1-B）。
+"""pitax_bench 63 例同源一致性验收（2026-11-27 T26 规则矿后规模）。
 
 "MCP 检出质量锚在主仓基准上"：逐例还原 arcanum-spark `eval/pitax_bench/cases.jsonl`
 的（相对路径, 文本）形态，走 `code_audit(path=...)` 扫描——**与 CLI 同一检测面路由**
@@ -38,15 +38,15 @@ def _load_cases() -> list[dict]:
 @pytest.fixture(scope="module")
 def bench_cases() -> list[dict]:
     cases = _load_cases()
-    assert len(cases) >= 50, f"基准规模异常（期望 ~51 例，实际 {len(cases)}）"
+    assert len(cases) >= 63, f"基准规模异常（期望 63 例，实际 {len(cases)}）"
     return cases
 
 
 def test_bench_case_count_matches_ledger(bench_cases):
-    """规模对账：51 例（strict 100%/FP0 的对外口径基线）。"""
+    """规模对账：63 例（strict 100%/FP0 的对外口径基线）。"""
     pos = sum(1 for c in bench_cases if c["kind"] == "pos")
     neg = sum(1 for c in bench_cases if c["kind"] == "neg")
-    assert (len(bench_cases), pos, neg) == (51, 36, 15)
+    assert (len(bench_cases), pos, neg) == (63, 39, 24)
 
 
 # 收集期守卫（2026-11-08 评审 P1-6 修复）：parametrize 在模块 import 时求值，
