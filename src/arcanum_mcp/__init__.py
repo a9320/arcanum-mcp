@@ -1,3 +1,3 @@
-"""Arcanum Security MCP server (v0.1)."""
+"""Arcanum Security MCP server (v0.3.6)."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.6"
