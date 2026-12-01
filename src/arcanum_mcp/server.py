@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import logging
 import os
 import secrets
 import stat
@@ -38,6 +39,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_LOG = logging.getLogger(__name__)
 
 MAX_TEXT = 20_000
 MAX_FINDINGS = 5
@@ -152,6 +155,43 @@ _LANG_EXT = {
 _OFFICE_EXTS = {".docx", ".xlsx", ".pptx"}
 
 
+def _spark_dir(raw: str) -> Path | None:
+    """Harden ARCA_SPARK_PATH (T36, 0.3.7): accept exactly one explicit directory.
+
+    Rules: resolve to an absolute path; must already exist as a directory; must
+    contain the expected codeark package (codeark/__init__.py); optional
+    ARCA_SPARK_ALLOWED_PREFIXES (os.pathsep-separated directories) restricts
+    which checkouts may participate. Every rejection logs a warning — never
+    silently, never raising — so the caller keeps its ImportError flow.
+    """
+    if not raw:
+        return None
+    try:
+        spark = Path(raw).resolve()
+        if not spark.is_dir():
+            _LOG.warning("ARCA_SPARK_PATH %r is not an existing directory; not prepending", raw)
+            return None
+        if not (spark / "codeark" / "__init__.py").is_file():
+            _LOG.warning(
+                "ARCA_SPARK_PATH %r contains no codeark package (codeark/__init__.py); not prepending",
+                raw,
+            )
+            return None
+        allowed_raw = (os.environ.get("ARCA_SPARK_ALLOWED_PREFIXES") or "").strip()
+        if allowed_raw:
+            prefixes = [Path(p).resolve() for p in allowed_raw.split(os.pathsep) if p.strip()]
+            if not any(spark.is_relative_to(p) for p in prefixes):
+                _LOG.warning(
+                    "ARCA_SPARK_PATH %r is outside ARCA_SPARK_ALLOWED_PREFIXES; not prepending",
+                    raw,
+                )
+                return None
+    except (OSError, RuntimeError) as exc:
+        _LOG.warning("ARCA_SPARK_PATH %r could not be validated (%s); not prepending", raw, exc)
+        return None
+    return spark
+
+
 def _import_chain(module_attrs: list[tuple[str, str]]) -> Any:
     """Try (module, attr) pairs in order; on failure inject ARCA_SPARK_PATH and retry."""
     for module_path, attr in module_attrs:
@@ -160,9 +200,9 @@ def _import_chain(module_attrs: list[tuple[str, str]]) -> Any:
             return getattr(mod, attr)
         except ImportError:
             continue
-    extra = (os.environ.get("ARCA_SPARK_PATH") or "").strip()
-    if extra and Path(extra).is_dir() and extra not in sys.path:
-        sys.path.insert(0, extra)
+    spark = _spark_dir((os.environ.get("ARCA_SPARK_PATH") or "").strip())
+    if spark is not None and str(spark) not in sys.path:
+        sys.path.insert(0, str(spark))
         for module_path, attr in module_attrs:
             try:
                 mod = __import__(module_path, fromlist=[attr])

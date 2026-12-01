@@ -14,6 +14,10 @@ requires-python = ">=3.11"
 # codeark-pitax>=0.2.2：docs_scan/dep_scan 的引擎进 slim 包（0.2.2 起 office 抽取带 walk→open 身份校验）
 dependencies = ["mcp>=1.9,<2", "codeark-pitax>=0.2.2"]
 
+[project.urls]
+Homepage = "https://github.com/a9320/arcanum-mcp"
+Repository = "https://github.com/a9320/arcanum-mcp"
+
 [project.optional-dependencies]
 dev = ["pytest", "pytest-asyncio"]
 # rank_hypotheses（Laya 假设排序）运行依赖：torch CPU 版即可（vendor rl_agent_api
