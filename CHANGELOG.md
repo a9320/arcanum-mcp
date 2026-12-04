@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.8 — 2026-12-04
+
+### Packaging hygiene
+- Removed four build-machine absolute paths (`D:\desk-top\copilot-eval-run\…`) from `eval/routing-results-20261107-instructed.md` and `eval/routing-results-20261109-n3.md`; the sdist no longer discloses that local path.
+- Added `tests/test_no_local_paths.py` to prevent drive-letter or user-home absolute paths in `eval/*.md` (sdist-shipped docs).
+
+### Compatibility
+- No code, tool, schema or runtime behavior changes.
+- Test suite: 130 passed, 3 skipped.
+
 ## 0.3.7 — 2026-12-04
 
 ### Security

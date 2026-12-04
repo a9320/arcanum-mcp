@@ -10,7 +10,7 @@
 - 服务器：**arcanum-eval**（本地 venv：arcanum_mcp 0.3.0 源 + codeark_pitax 0.2.0 源 + mcp 1.30.0），插件版临时 disable。
 - 形态：**instructed**——评测目录 `AGENTS.md` = 0.3.0 插件自带的五工具政策（逐字）；旧两工具 `.github/copilot-instructions.md` **移走**（= 插件 as-shipped 部署形态）。
 - 夹具：同隐式轮（docx/xlsx/pptx/requirements/composer.lock/package.json/Dockerfile/clean-project）。
-- 过程记录：驱动日志 `D:\desk-top\copilot-eval-run\logs\`（42 份，含每例 rc/耗时/模型答案）；原始指标 `instructed-result-full.json`。
+- 过程记录：驱动日志 `copilot-eval-run/logs/`（42 份，含每例 rc/耗时/模型答案）；原始指标 `instructed-result-full.json`。
 
 ## 结果（42/42）
 

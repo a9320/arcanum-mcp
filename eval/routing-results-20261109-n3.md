@@ -1,7 +1,7 @@
 # 路由稳定性 N=3（42 例 × 3 轮 · 五工具 0.3.2）
 
 > 状态：三轮收官（r1=11-09；r2=11-09 中止尝试 + 11-11 重跑混合轮；r3=11-11）。**主体口径=复核修正（三轮各 42/42 全跑满）**；聚合器原档作附录并列（`copilot-eval-run/n3/summary-final.md`，可复现）。
-> 方法与指标口径见 `eval/README.md`；runner=`eval/routing_runner.py`；聚合器=`D:\desk-top\copilot-eval-run\n3_aggregate.py`。
+> 方法与指标口径见 `eval/README.md`；runner=`eval/routing_runner.py`；聚合器=`copilot-eval-run/n3_aggregate.py`。
 > 对照：`routing-results-20261107-instructed.md`（单轮 instructed 0.882）；`routing-retest-20261108-description-fix.md`（description 修法 11/12）。
 
 ## 环境
@@ -9,7 +9,7 @@
 - 宿主：GitHub Copilot CLI 1.0.107（`-p` 非交互，`--trust-folder --allow-all-tools`），模型=GPT-6 Luna（auto），fresh session 每例。
 - 服务器：**arcanum-eval**（本地 venv：arcanum_mcp 0.3.2 源 + codeark_pitax 0.2.2 源）。
 - 用例：`eval/routing_cases.json` 42 例（正例 34 = PS14+CA7+DS6+DP6+RH1；负例 8 = N01–N07+RH02）。
-- 会话日志：`~/.copilot/session-state/<uuid>/events.jsonl`；驱动日志 `D:\desk-top\copilot-eval-run\n3\logs\r{1,2,3}\<case>.log`。
+- 会话日志：`~/.copilot/session-state/<uuid>/events.jsonl`；驱动日志 `copilot-eval-run/n3/logs/r{1,2,3}/<case>.log`。
 - 轮次真实时段：r1 = 11-09 19:58–21:33（42 例）；r2 = 11-09 21:37–22:43 中止尝试（前 24 例落日志）+ 11-11 14:11–15:20 重跑补齐（18 例）；r3 = 11-11 15:21–22:39（42 例）。
 
 ## 结论（复核修正口径）
@@ -109,7 +109,7 @@
 ## 聚合器原档（可复现）
 
 - 原档数字：r1 正例 33/34、负例 1/6；r2 33/34、0/7；r3 31/32、0/6；pooled **97/100 (0.970) + 1/19 (0.053)**；UNSTABLE=N04 (1/2)；`_unattributed sessions in window: 9_`。
-- 复现：`cd D:\desk-top\copilot-eval-run && python n3_aggregate.py --out n3/summary.md`（2026-11-12 重跑与 `summary-final.md` 逐字节一致，仅 generated 时间戳不同）。
+- 复现：`cd copilot-eval-run && python n3_aggregate.py --out n3/summary.md`（2026-11-12 重跑与 `summary-final.md` 逐字节一致，仅 generated 时间戳不同）。
 - 判分实现无差异：`evaluate()` 按 prompt 归例，窗口仅用于把会话分到轮次；原档与修正的差异**全部来自归因缺口**。
 
 ## 注记
