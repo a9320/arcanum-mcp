@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.9 — 2026-12-05
+
+### Packaging hygiene
+- Rewrote the README `UV_CACHE_DIR` example in portable form (`%LOCALAPPDATA%\uv-cache` on Windows, or a path on another volume); no drive-letter absolute paths remain in README.
+- Extended `tests/test_no_local_paths.py` to scan `README.md` in addition to `eval/**/*.md`, with a regression assertion against the removed cache-path example; eval coverage unchanged, zero allowlist.
+- Version bump 0.3.8 → 0.3.9.
+
+### Compatibility
+- No code, tool, schema or runtime behavior changes.
+- Test suite: all green with the new README regression test (see T43 receipt for counts).
+
 ## 0.3.8 — 2026-12-04
 
 ### Packaging hygiene

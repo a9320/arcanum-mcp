@@ -138,7 +138,7 @@ Office and dependency scanning need `codeark-pitax>=0.2.0`; the tools report a
 clear upgrade hint if an older wheel is installed.
 
 > `uv` caches packages on the system drive by default. To keep large caches off a small
-> `C:` volume, set `UV_CACHE_DIR` (e.g. `D:\tools\uv-cache`) to another drive.
+> system drive, set `UV_CACHE_DIR` (e.g. `%LOCALAPPDATA%\uv-cache` on Windows, or a path on another volume) to a location you control.
 
 ## Routing in hosts: three deployment forms (measured 2026-11-01, Copilot CLI 1.0.105)
 
